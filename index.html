@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
-    <title>Bingo das Vendas · Excelência Lingerie (responsivo + editável)</title>
+    <title>Bingo das Vendas · Excelência Lingerie (download PNG cabeçalho+tabela)</title>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -15,10 +17,11 @@
             background: #0b0b16;
             font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 10px;
+            padding: 16px 10px;
         }
 
         .bingo-card {
@@ -29,6 +32,11 @@
             padding: clamp(15px, 4vw, 30px) clamp(12px, 3vw, 25px);
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 2px #d4af37 inset, 0 0 0 5px #1e1a2b inset;
             border: 2px solid #b48b34;
+        }
+
+        /* área que será capturada para PNG (cabeçalho + tabela) */
+        #cabecalhoTabela {
+            width: 100%;
         }
 
         .header {
@@ -85,14 +93,13 @@
             letter-spacing: 2px;
         }
 
-        /* tabela com rolagem horizontal suave em telas pequenas */
         .table-wrapper {
             width: 100%;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             margin: 0 0 10px 0;
             border-radius: 28px;
-            background: #15101f; /* mesma cor da tabela pra não quebrar visual */
+            background: #15101f;
             border: 3px solid #c9a455;
         }
 
@@ -100,7 +107,7 @@
             width: 100%;
             border-collapse: collapse;
             background: #15101f;
-            min-width: 600px; /* garante legibilidade em telas muito pequenas, mas com rolagem */
+            min-width: 600px;
         }
 
         td {
@@ -138,30 +145,7 @@
             color: #fff9e6;
         }
 
-        .footer-note {
-            text-align: center;
-            margin-top: 20px;
-            font-size: clamp(1.2rem, 5vw, 1.8rem);
-            font-weight: 800;
-            color: #dbb258;
-            text-transform: uppercase;
-            letter-spacing: clamp(4px, 2vw, 12px);
-            border-top: 3px dashed #c9a455;
-            padding-top: 15px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 0 0 30px 30px;
-            font-style: italic;
-        }
-
-        .footer-note small {
-            letter-spacing: clamp(2px, 1vw, 4px);
-            font-size: clamp(0.8rem, 3vw, 1.2rem);
-            display: block;
-            color: #b49450;
-            margin-top: 5px;
-        }
-
-        /* campo de objetivo responsivo */
+        /* elemento de objetivo (visível apenas na tela) */
         .objetivo-container {
             margin: 20px 0 10px;
             padding: 12px 15px;
@@ -214,6 +198,29 @@
             font-size: 0.9rem;
         }
 
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: clamp(1.2rem, 5vw, 1.8rem);
+            font-weight: 800;
+            color: #dbb258;
+            text-transform: uppercase;
+            letter-spacing: clamp(4px, 2vw, 12px);
+            border-top: 3px dashed #c9a455;
+            padding-top: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 0 0 30px 30px;
+            font-style: italic;
+        }
+
+        .footer-note small {
+            letter-spacing: clamp(2px, 1vw, 4px);
+            font-size: clamp(0.8rem, 3vw, 1.2rem);
+            display: block;
+            color: #b49450;
+            margin-top: 5px;
+        }
+
         .instrucao {
             font-size: 0.85rem;
             color: #c9b38c;
@@ -228,7 +235,34 @@
             margin-right: auto;
         }
 
-        /* adaptação fina para telas muito pequenas */
+        /* Botão download */
+        .download-btn {
+            background: linear-gradient(145deg, #2d253b, #1a1325);
+            border: 3px solid #d4af37;
+            color: #f5d742;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 14px 30px;
+            margin: 25px 0 10px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #7d5d1a, 0 6px 20px gold;
+            transition: 0.1s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-block;
+        }
+
+        .download-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #7d5d1a, 0 6px 20px gold;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(145deg, #3e3252, #251e33);
+            border-color: #f5c542;
+        }
+
         @media (max-width: 480px) {
             td {
                 padding: 10px 3px;
@@ -241,61 +275,68 @@
             .objetivo-label {
                 text-align: center;
             }
+            .download-btn {
+                font-size: 1.1rem;
+                padding: 12px 20px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="bingo-card">
-        <div class="header">
-            <div class="excelencia">
-                EXCELÊNCIA <span>✦</span>
+        <!-- Área que será capturada para PNG: cabeçalho + tabela -->
+        <div id="cabecalhoTabela">
+            <div class="header">
+                <div class="excelencia">
+                    EXCELÊNCIA <span>✦</span>
+                </div>
+                <div class="lingerie">LINGERIE</div>
+                <div class="bingo-title">BINGO DAS VENDAS</div>
             </div>
-            <div class="lingerie">LINGERIE</div>
-            <div class="bingo-title">BINGO DAS VENDAS</div>
+
+            <!-- tabela + wrapper -->
+            <div class="table-wrapper">
+                <table id="bingotable">
+                    <tr>
+                        <td contenteditable="true">Vender em um dia<br>10 kits calcinhas</td>
+                        <td contenteditable="true">Ticket médio do dia<br>acima de R$1.000</td>
+                        <td contenteditable="true">Atender mais clientes<br>na semana</td>
+                        <td contenteditable="true"><strong>Vender 25 pacotes<br>de cuecas na semana</strong></td>
+                        <td contenteditable="true"><strong>2 reativações<br>por dia</strong></td>
+                    </tr>
+                    <tr>
+                        <td contenteditable="true">Abrir 1 cadastro<br>novo no dia</td>
+                        <td contenteditable="true">Superar a meta<br>do dia</td>
+                        <td contenteditable="true">Fechar 10 vendas<br>no dia</td>
+                        <td contenteditable="true">Vender mais peças<br>na semana</td>
+                        <td contenteditable="true">Maior valor vendido<br>da semana</td>
+                    </tr>
+                    <tr>
+                        <td contenteditable="true">Vender 10 fitness<br>seamless na semana</td>
+                        <td contenteditable="true">Vendas em 1 dia<br>5 kits de sutiã</td>
+                        <td contenteditable="true">Bater meta<br>da semana</td>
+                        <td contenteditable="true">Maior valor vendido<br>do dia</td>
+                        <td contenteditable="true">Fechar uma venda<br>acima de R$3.000</td>
+                    </tr>
+                    <tr>
+                        <td contenteditable="true">Fechar uma venda<br>acima de R$2.000</td>
+                        <td contenteditable="true"><strong>Vender no fechado<br>durante a semana R$10.000</strong></td>
+                        <td contenteditable="true"><strong>Abrir 20 consignados<br>na semana</strong></td>
+                        <td contenteditable="true"><strong>Vender 25 conjuntos<br>na semana</strong></td>
+                        <td contenteditable="true">Abrir 4 cadastros<br>novos semana</td>
+                    </tr>
+                    <tr>
+                        <td contenteditable="true">Fazer 4 reativações<br>na semana</td>
+                        <td contenteditable="true"><strong>15 trios<br>na semana</strong></td>
+                        <td contenteditable="true">Fechar uma venda<br>acima de R$1.000</td>
+                        <td contenteditable="true">Maior ticket médio<br>do dia</td>
+                        <td contenteditable="true">Fechar 5 vendas<br>no dia</td>
+                    </tr>
+                </table>
+            </div>
         </div>
 
-        <!-- container com rolagem horizontal para telas < 600px -->
-        <div class="table-wrapper">
-            <table>
-                <tr>
-                    <td contenteditable="true">Vender em um dia<br>10 kits calcinhas</td>
-                    <td contenteditable="true">Ticket médio do dia<br>acima de R$1.000</td>
-                    <td contenteditable="true">Atender mais clientes<br>na semana</td>
-                    <td contenteditable="true"><strong>Vender 25 pacotes<br>de cuecas na semana</strong></td>
-                    <td contenteditable="true"><strong>2 reativações<br>por dia</strong></td>
-                </tr>
-                <tr>
-                    <td contenteditable="true">Abrir 1 cadastro<br>novo no dia</td>
-                    <td contenteditable="true">Superar a meta<br>do dia</td>
-                    <td contenteditable="true">Fechar 10 vendas<br>no dia</td>
-                    <td contenteditable="true">Vender mais peças<br>na semana</td>
-                    <td contenteditable="true">Maior valor vendido<br>da semana</td>
-                </tr>
-                <tr>
-                    <td contenteditable="true">Vender 10 fitness<br>seamless na semana</td>
-                    <td contenteditable="true">Vendas em 1 dia<br>5 kits de sutiã</td>
-                    <td contenteditable="true">Bater meta<br>da semana</td>
-                    <td contenteditable="true">Maior valor vendido<br>do dia</td>
-                    <td contenteditable="true">Fechar uma venda<br>acima de R$3.000</td>
-                </tr>
-                <tr>
-                    <td contenteditable="true">Fechar uma venda<br>acima de R$2.000</td>
-                    <td contenteditable="true"><strong>Vender no fechado<br>durante a semana R$10.000</strong></td>
-                    <td contenteditable="true"><strong>Abrir 20 consignados<br>na semana</strong></td>
-                    <td contenteditable="true"><strong>Vender 25 conjuntos<br>na semana</strong></td>
-                    <td contenteditable="true">Abrir 4 cadastros<br>novos semana</td>
-                </tr>
-                <tr>
-                    <td contenteditable="true">Fazer 4 reativações<br>na semana</td>
-                    <td contenteditable="true"><strong>15 trios<br>na semana</strong></td>
-                    <td contenteditable="true">Fechar uma venda<br>acima de R$1.000</td>
-                    <td contenteditable="true">Maior ticket médio<br>do dia</td>
-                    <td contenteditable="true">Fechar 5 vendas<br>no dia</td>
-                </tr>
-            </table>
-        </div>
-
-        <!-- Área de objetivo personalizável -->
+        <!-- elementos que NÃO vão no download (objetivo, rodapé, instrução) -->
         <div class="objetivo-container">
             <span class="objetivo-label">🎯 OBJETIVO</span>
             <input type="text" id="objetivoInput" placeholder="Ex: Bater R$50k / 20 reativações ..." value="Bater meta da semana">
@@ -311,13 +352,35 @@
         </div>
     </div>
 
-    <!-- pequeno script opcional para garantir quebras de linha (opcional) -->
+    <!-- Botão de download PNG -->
+    <button class="download-btn" id="downloadPNG">📥 Baixar PNG (cabeçalho + tabela)</button>
+
     <script>
-        // Mantém comportamento natural do Enter nos contenteditable
+        // Download PNG: captura apenas a div #cabecalhoTabela
+        document.getElementById('downloadPNG').addEventListener('click', function() {
+            const elemento = document.getElementById('cabecalhoTabela');
+
+            html2canvas(elemento, {
+                scale: 2,
+                backgroundColor: '#01010c',
+                allowTaint: false,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'bingo_cabecalho_tabela.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(error => {
+                alert('Erro ao gerar imagem: ' + error);
+            });
+        });
+
+        // Permitir quebra de linha com Enter nas células editáveis
         document.querySelectorAll('td[contenteditable="true"]').forEach(td => {
             td.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
-                    // Permite quebra de linha normalmente (comportamento padrão)
+                    // Comportamento padrão: insere quebra de linha
                 }
             });
         });
